@@ -1,0 +1,61 @@
+{% from 'dogs.html' import card with context %}
+<link rel="stylesheet" href="/static/dog.css" />
+
+{% if not session['user'] %}
+<div class='login-title'>Enter your name 👇</div>
+<form action='/' method='POST'>
+    <div class='login-form'>
+        <input type="text" name="user_name" placeholder='Username'>
+        <button type="submit">Login / Sign up</button>
+    </div>
+</form>
+{% endif %}
+
+{% if session['user'] %}
+<div class='wrapper'>
+    <div class='header'>
+        <div>
+            {{ card(emoji='🐶', data=total_dogs, title='Total Dogs') }}
+            {{ card(emoji='💁', data=session['user'], title='Username') }}
+            {{ card(emoji='🔑', data=user['logins'], title='# of Logins') }}
+            {{ card(emoji='🐕', data=user['total_dogs'], title='Dogs You Generated') }}
+        </div>
+        <div id='dog'>
+            {% if dog_image %}
+            <img src="{{ dog_image }}" width="200" height="200" style="border-radius: 10%;">
+            {% endif %}
+        </div>
+    </div>
+
+    <div class='buttonsContainer'>
+        <form action="/get_dog" method='GET'>
+            <button>Get Random Dog</button>
+        </form>
+
+        <form action='/logout'>
+            <button>Logout</button>
+        </form>
+    </div>
+
+    <table class="leaderboard">
+        <thead>
+            <tr>
+                <td>Place</td>
+                <td>Name</td>
+                <td>Dogs Generated 🌟</td>
+                <td>Logins</td>
+            </tr>
+        </thead>
+        <tbody>
+            {% for index, user in users %}
+            <tr>
+                <td>{{ index | trophy_or_position }}</td>
+                <td>{{ user['user_name'] }}</td>
+                <td>{{ user['total_dogs'] }}</td>
+                <td>{{ user['logins'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
